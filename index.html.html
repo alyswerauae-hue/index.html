@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<!-- saved from url=(0066)file:///C:/Users/Dell/Downloads/dashboard_with_stats_final_v2.html -->
+<html lang="ar" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وحدة ضبط الموارد</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: 0.95em;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            animation: fadeIn 0.6s ease-out 0.1s both;
+        }
+
+        .nav-tab {
+            background: white;
+            color: #667eea;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .main-view {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            animation: fadeIn 0.6s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .file-card {
+            background: white;
+            border-radius: 15px;
+            padding: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #667eea;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .file-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.2);
+            border-left-color: #764ba2;
+        }
+
+        .file-card h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1.15em;
+            font-weight: 600;
+        }
+
+        .file-card p {
+            color: #666;
+            font-size: 0.92em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .file-info {
+            font-size: 0.85em;
+            color: #999;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            font-size: 0.95em;
+            width: 100%;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid #667eea;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card h3 {
+            color: #1f2937;
+            font-size: 0.95em;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            color: #764ba2;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-unit {
+            font-size: 0.85em;
+            color: #999;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-title {
+            color: #111827;
+            font-size: 1.2em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        canvas {
+            max-height: 350px;
+        }
+
+        .detail-view {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 35px;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .detail-view.active {
+            display: block;
+        }
+
+        .stats-view.active {
+            display: block;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .stats-view {
+            display: none;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .back-btn {
+            margin-top: 10px;
+        }
+
+        .policy-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr);
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .sub-section h3 {
+            margin-bottom: 15px;
+            color: #ffffff;
+        }
+
+        .rules-list {
+            list-style: none;
+            padding-right: 18px;
+            color: #f9fafb;
+            line-height: 1.8;
+            font-size: 0.95em;
+        }
+
+        .rules-list li::before {
+            content: "•";
+            margin-left: 6px;
+            color: #fbbf24;
+        }
+
+        .note {
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #6b7280;
+        }
+
+        .policy-layout table {
+            margin-top: 5px;
+        }
+
+        .policy-layout td {
+            font-size: 0.9em;
+        }
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            background: #764ba2;
+            transform: translateX(-4px);
+        }
+
+        .detail-header {
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .detail-header h2 {
+            color: #667eea;
+            font-size: 1.9em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .detail-header p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .detail-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 35px;
+            margin-top: 20px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h3 {
+            color: #764ba2;
+            margin-bottom: 18px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #e8e8e8;
+            padding-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .stat-box {
+            background: #f8f9ff;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            border-right: 5px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            background: #f0f3ff;
+            transform: translateX(-4px);
+        }
+
+        .stat-box strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.92em;
+        }
+
+        .stat-box-value {
+            font-size: 1.4em;
+            color: #764ba2;
+            font-weight: 700;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 0.92em;
+        }
+
+        table th {
+            background: #667eea;
+            color: white;
+            padding: 14px;
+            text-align: right;
+            font-weight: 700;
+            border-bottom: 3px solid #5568d3;
+        }
+
+        table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: #856404;
+            font-weight: 600;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 768px) {
+            .detail-content {
+                grid-template-columns: 1fr;
+            }
+
+            .main-view {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .nav-tab {
+                width: 100%;
+            }
+
+            table {
+                font-size: 0.85em;
+            }
+
+            .stat-value {
+                font-size: 1.2em;
+            }
+        }
+    
+.back-btn {
+    background: linear-gradient(135deg, #0d6efd 0%, #084298 100%);
+    color: #ffffff;
+    padding: 12px 26px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-bottom: 25px;
+    font-size: 0.95em;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(13,110,253,0.35);
+    transition: all 0.3s ease;
+}
+.back-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(13,110,253,0.45);
+    background: linear-gradient(135deg, #0b5ed7 0%, #052c65 100%);
+}
+
+</style>
+</head>
+<body>
+    <div class="container">
+        <div id="mainView" style="display: block;">
+            <div class="header">
+                <h1>📊 وحدة ضبط الموارد</h1>
+                <p>اختر ملف لعرض تفاصيله الكاملة والبيانات والرسوم البيانية</p>
+            </div>
+
+            <div class="nav-tabs">
+            <button class="nav-tab" onclick="openPolicyPage()">📜 سياسة صرف المستحقات</button>
+                <button class="nav-tab" onclick="switchView(&#39;main&#39;)">🏠 الرئيسية</button>
+                <button class="nav-tab" onclick="switchView(&#39;stats&#39;)">📊 الإحصائيات</button>
+            </div>
+
+            <div class="main-view">
+                <div class="file-card" onclick="showDetails(1)">
+                    <h3>👥 المستحقات المتأخرة</h3>
+                    <p>تتبع المستحقات المالية المتأخرة للمتعاونين والمتعاونين بالمشاريع المختلفة مع تفاصيل شاملة</p>
+                    <div class="file-info">📁 حدول رئيسي: 1.6M ريال</div>
+                    <button class="btn">عرض التفاصيل</button>
+                </div>
+
+                <div class="file-card" onclick="showDetails(2)">
+                    <h3>📋 بيانات التعاقد</h3>
+                    <p>معلومات شاملة عن العقود والمتعاونين والمشاريع والرواتب</p>
+                    <div class="file-info">📁 71 متعاون</div>
+                    <button class="btn">عرض التفاصيل</button>
+                </div>
+
+                <div class="file-card" onclick="showDetails(3)">
+                    <h3>💰 الوظائف والرواتب</h3>
+                    <p>قائمة الوظائف المتاحة وتصنيفها حسب إمكانية العمل عن بعد والرواتب المتوسطة</p>
+                    <div class="file-info">📁 وظيفة 38</div>
+                    <button class="btn">عرض التفاصيل</button>
+                </div>
+
+                <div class="file-card" onclick="showDetails(4)">
+                    <h3>⚙️ مخططات الرواتب</h3>
+                    <p>أنظمة احتساب الرواتب القائمة على الأداء والنتائج للاستقطاب والشراكات والتدريب</p>
+                    <div class="file-info">📁 5 مخططات متقدمة</div>
+                    <button class="btn">عرض التفاصيل</button>
+                </div>
+
+                <div class="file-card" onclick="showDetails(5)">
+                    <h3>🔴 الأولويات والتأثير</h3>
+                    <p>تقييم أولويات السداد بناءً على التأثير والعاجلية وقابلية الاستبدال</p>
+                    <div class="file-info">📁 فئات حرجة ومهمة</div>
+                    <button class="btn">عرض التفاصيل</button>
+                </div>
+
+                <div class="file-card" onclick="showDetails(6)">
+                    <h3>✅ توفير التكاليف</h3>
+                    <p>إجراءات التوفير وتعظيم استفادة الموارد والمشاريع النشطة</p>
+                    <div class="file-info">📁 160K ريال موفرة</div>
+                    <button class="btn">عرض التفاصيل</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATS VIEW -->
+        <div id="statsView" class="stats-view">
+            <button class="back-btn active" onclick="switchView(&#39;main&#39;)">← العودة للرئيسية</button>
+            <div class="detail-header">
+                <h2>📊 الإحصائيات الشاملة لجميع الملفات</h2>
+                <p>ملخص عام وتحليل شامل لأهم البيانات والمؤشرات</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>إجمالي المستحقات</h3>
+                    <div class="stat-value">1.62M</div>
+                    <div class="stat-unit">ريال</div>
+                </div>
+                <div class="stat-card">
+                    <h3>إجمالي المتعاونين</h3>
+                    <div class="stat-value">71</div>
+                    <div class="stat-unit">متعاون</div>
+                </div>
+                <div class="stat-card">
+                    <h3>إجمالي الوظائف</h3>
+                    <div class="stat-value">38</div>
+                    <div class="stat-unit">وظيفة</div>
+                </div>
+                <div class="stat-card">
+                    <h3>إجمالي المشاريع</h3>
+                    <div class="stat-value">23</div>
+                    <div class="stat-unit">مشروع</div>
+                </div>
+                <div class="stat-card">
+                    <h3>نسبة الإناث</h3>
+                    <div class="stat-value">69%</div>
+                    <div class="stat-unit">من المتعاونين</div>
+                </div>
+                <div class="stat-card">
+                    <h3>الإجمالي الموفر</h3>
+                    <div class="stat-value">160K</div>
+                    <div class="stat-unit">ريال</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                
+
+                <div class="chart-container">
+                    <div class="chart-title">👥 توزيع المتعاونين حسب نوع العقد</div>
+                    <canvas id="contractsChart" width="821" height="525" style="display: block; box-sizing: border-box; height: 350px; width: 547.3px;"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-title">💼 توزيع الوظائف (ريموت vs حضوري)</div>
+                    <canvas id="jobsChart" width="821" height="410" style="display: block; box-sizing: border-box; height: 273.7px; width: 547.3px;"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-title">🔴 توزيع الأولويات والفئات</div>
+                    <canvas id="priorityChart" width="821" height="525" style="display: block; box-sizing: border-box; height: 350px; width: 547.3px;"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-title">💰 التوفير حسب نوع الإجراء</div>
+                    <canvas id="savingsChart" width="821" height="410" style="display: block; box-sizing: border-box; height: 273.7px; width: 547.3px;"></canvas>
+                </div>
+
+                
+            </div>
+
+            <div class="section full-width">
+                <h3>📊 ملخص شامل للبيانات الرئيسية</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الفئة</th>
+                            <th>البيان</th>
+                            <th>القيمة</th>
+                            <th>الملاحظات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="highlight">المستحقات</span></td>
+                            <td>الإجمالي</td>
+                            <td>1,617,627 ريال</td>
+                            <td>من 23 مشروع</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">المتعاونين</span></td>
+                            <td>عقود مباشرة</td>
+                            <td>56 متعاون</td>
+                            <td>78.87% من الإجمالي</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">المتعاونين</span></td>
+                            <td>عقود العواد</td>
+                            <td>5 متعاون</td>
+                            <td>7.04% من الإجمالي</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">المتعاونين</span></td>
+                            <td>عقود دولية</td>
+                            <td>3 متعاون</td>
+                            <td>4.22% من الإجمالي</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">الوظائف</span></td>
+                            <td>وظائف ريموت</td>
+                            <td>20 وظيفة</td>
+                            <td>52.63% قابلة للعمل عن بعد</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">الوظائف</span></td>
+                            <td>وظائف حضورية</td>
+                            <td>18 وظيفة</td>
+                            <td>47.37% تتطلب حضور فعلي</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">الأولويات</span></td>
+                            <td>فئة A - حرجة</td>
+                            <td>33 حالة</td>
+                            <td>318,131 ريال مستحقة</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">الأولويات</span></td>
+                            <td>فئة B - مهمة</td>
+                            <td>39 حالة</td>
+                            <td>832,277 ريال مستحقة</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">الأولويات</span></td>
+                            <td>فئة C - قابلة للتأجيل</td>
+                            <td>73 حالة</td>
+                            <td>467,218 ريال مستحقة</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">التوفير</span></td>
+                            <td>الإجمالي الموفر</td>
+                            <td>160,206 ريال</td>
+                            <td>من 21 إجراء</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">التوفير</span></td>
+                            <td>مسار التمكين</td>
+                            <td>134,706 ريال</td>
+                            <td>84% من الإجمالي</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">التوفير</span></td>
+                            <td>مسار الريادة</td>
+                            <td>25,500 ريال</td>
+                            <td>16% من الإجمالي</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        
+        <!-- POLICY VIEW -->
+        <div id="policyView" class="detail-view">
+            <button class="back-btn" onclick="backHomeFromPolicy()">← العودة للرئيسية</button>
+            <div class="detail-header">
+                <h2>📜 سياسة صرف المستحقات عند توفر الميزانية</h2>
+                <p>عرض مُنظَّم لسياسة صرف المستحقات كما وردت في ملف الإكسل</p>
+            </div>
+
+            <div class="policy-layout">
+                <div class="section" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; padding: 18px;">
+                    <h3 style="color:#fff; margin-bottom:12px;">🧭 القاعدة الأساسية للصرف</h3>
+                    <ul class="rules-list">
+                        <li>ترتيب المتعاونين حسب الفئة (A ثم B ثم C)</li>
+                        <li>داخل كل فئة يتم الترتيب حسب درجة التقييم</li>
+                        <li>صرف كل الفئة A أولاً بالكامل</li>
+                        <li>ما تبقى من الميزانية يصرف للفئة B</li>
+                        <li>ما تبقى بعدها يصرف للفئة C</li>
+                        <li>يتم إعادة التقييم بعد صرف كل دفعة لتحديث الفئات</li>
+                        <li>من تبقى بدون صرف ينتقل للدفعة القادمة حسب الترتيب الجديد بعد إعادة التقييم</li>
+                    </ul>
+                    <div class="note" style="color:#eef2ff; opacity:.9; margin-top:10px;">
+                        ملاحظة: يتم تحديث الترتيب بعد كل دفعة صرف حسب إعادة التقييم.
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>📊 جدول الفئات والأولوية</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الفئة</th>
+                                <th>النسبة من الإجمالي</th>
+                                <th>إجمالي المستحقات المتأخرة</th>
+                                <th>الدرجة التقييمية</th>
+                                <th>الوصف</th>
+                                <th>الأولوية</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="highlight">الفئة A - حرجة</span></td>
+                                <td>20%</td>
+                                <td>318,131.00</td>
+                                <td>18 فما فوق</td>
+                                <td>متعاونين أساسيين - توقف جزء أو كل المشروع</td>
+                                <td>الأولى</td>
+                            </tr>
+                            <tr>
+                                <td><span class="highlight">الفئة B - مهمة</span></td>
+                                <td>52%</td>
+                                <td>832,277.17</td>
+                                <td>13-17</td>
+                                <td>متعاونين مهمين - تأثير متوسط إلى عالي</td>
+                                <td>الثانية</td>
+                            </tr>
+                            <tr>
+                                <td><span class="highlight">الفئة C - يمكن تأجيلها</span></td>
+                                <td>28%</td>
+                                <td>467,218.00</td>
+                                <td>11-12</td>
+                                <td>متعاونين بتأثير محدود - يقبلون التأجيل</td>
+                                <td>الثالثة</td>
+                            </tr>
+                            <tr>
+                                <td><strong>الإجمالي</strong></td>
+                                <td><strong>100%</strong></td>
+                                <td><strong>1,617,627.00</strong></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+
+<!-- DETAIL VIEWS 1-6 -->
+        <div id="detail1" class="detail-view">
+            <button class="back-btn" onclick="showDetails(0)">← العودة للرئيسية</button>
+            <div class="detail-header">
+                <h2>👥 المستحقات المتأخرة - التقرير الشامل</h2>
+                <p>إجمالي المستحقات: <strong style="color: #f44336;">1,617,627 ريال</strong></p>
+            </div>
+            <div class="detail-content">
+                <div class="section">
+                    <h3>📊 الإحصائيات الرئيسية</h3>
+                    <div class="stat-box">
+                        <strong>الإجمالي المستحق</strong>
+                        <div class="stat-box-value">1,617,627 ريال</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>عدد المشاريع</strong>
+                        <div class="stat-box-value">23 مشروع</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>أكثر مسار متأثر</strong>
+                        <div class="stat-box-value">مسار التمكين</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>نسبة الحرجة</strong>
+                        <div class="stat-box-value">20% من الإجمالي</div>
+                    </div>
+                </div>
+                <div class="section">
+                    <h3>🎯 توزيع حسب الشهر</h3>
+                    <div class="stat-box">
+                        <strong>أعلى شهر (نوفمبر 2025)</strong>
+                        <div class="stat-box-value">285,123 ريال</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>الشهر المتأخر الأقدم</strong>
+                        <div class="stat-box-value">أكتوبر 2024</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>عدد أشهر التأخير</strong>
+                        <div class="stat-box-value">13 شهر</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="full-width section">
+                <h3>📈 أكثر المشاريع استحقاقاً</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المشروع</th>
+                            <th>المستحقات (ريال)</th>
+                            <th>النسبة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>معامل تجسيد الحرفية - تمكين</td>
+                            <td>300,256</td>
+                            <td>18%</td>
+                        </tr>
+                        <tr>
+                            <td>تشغيل معامل تجسيد</td>
+                            <td>108,979</td>
+                            <td>7%</td>
+                        </tr>
+                        <tr>
+                            <td>تشغيل يمام كافيه</td>
+                            <td>80,580</td>
+                            <td>5%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="detail2" class="detail-view">
+            <button class="back-btn" onclick="showDetails(0)">← العودة للرئيسية</button>
+            <div class="detail-header">
+                <h2>📋 بيانات التعاقد والمتعاونين</h2>
+                <p>معلومات شاملة عن العقود والتعيينات الحالية</p>
+            </div>
+            <div class="detail-content">
+                <div class="section">
+                    <h3>👥 إحصائيات المتعاونين</h3>
+                    <div class="stat-box">
+                        <strong>إجمالي المتعاونين</strong>
+                        <div class="stat-box-value">71 متعاون</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>نسبة الإناث</strong>
+                        <div class="stat-box-value">69%</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>الدول المشمولة</strong>
+                        <div class="stat-box-value">السعودية + مصر + سوريا + الأردن</div>
+                    </div>
+                </div>
+                <div class="section">
+                    <h3>📍 توزيع العقود</h3>
+                    <div class="stat-box">
+                        <strong>عقود مباشرة</strong>
+                        <div class="stat-box-value">56 عقد</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>عقود العواد</strong>
+                        <div class="stat-box-value">5 عقود</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>عقود دولية</strong>
+                        <div class="stat-box-value">3 عقود</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="full-width section">
+                <h3>💼 أكثر الوظائف تعاقداً</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الوظيفة</th>
+                            <th>عدد المتعاقدين</th>
+                            <th>المسار</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>مشرف منطقة</td>
+                            <td>8</td>
+                            <td>مسار التمكين</td>
+                        </tr>
+                        <tr>
+                            <td>أخصائي استقطاب</td>
+                            <td>7</td>
+                            <td>مسار التمكين</td>
+                        </tr>
+                        <tr>
+                            <td>محلل أعمال</td>
+                            <td>3</td>
+                            <td>مسار الريادة</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="detail3" class="detail-view">
+            <button class="back-btn" onclick="showDetails(0)">← العودة للرئيسية</button>
+            <div class="detail-header">
+                <h2>💰 الوظائف والعمل عن بعد</h2>
+                <p>قائمة بـ 38 وظيفة وإمكانية العمل عن بعد والرواتب</p>
+            </div>
+            <div class="detail-content">
+                <div class="section">
+                    <h3>🌍 توزيع الوظائف</h3>
+                    <div class="stat-box">
+                        <strong>إجمالي الوظائف</strong>
+                        <div class="stat-box-value">38 وظيفة</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>وظائف ريموت</strong>
+                        <div class="stat-box-value">20 وظيفة (52%)</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>وظائف حضورية</strong>
+                        <div class="stat-box-value">18 وظيفة (48%)</div>
+                    </div>
+                </div>
+                <div class="section">
+                    <h3>📊 تصنيفات الوظائف الريموت</h3>
+                    <div class="stat-box">
+                        <strong>تقنية وتصميم</strong>
+                        <div class="stat-box-value">8 وظائف</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>استشارات وتحليل</strong>
+                        <div class="stat-box-value">7 وظائف</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>إدارة ومحتوى</strong>
+                        <div class="stat-box-value">5 وظائف</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="full-width section">
+                <h3>✅ أفضل الوظائف للعمل عن بعد</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الوظيفة</th>
+                            <th>النوع</th>
+                            <th>الملاحظات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>باحث</td>
+                            <td>✅ ريموت</td>
+                            <td>البحث والتحليل من أي مكان</td>
+                        </tr>
+                        <tr>
+                            <td>مصمم جرافيك</td>
+                            <td>✅ ريموت</td>
+                            <td>التصميم الإبداعي رقمي</td>
+                        </tr>
+                        <tr>
+                            <td>مطور مواقع شامل</td>
+                            <td>✅ ريموت</td>
+                            <td>البرمجة والتطوير الكامل</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="detail4" class="detail-view">
+            <button class="back-btn" onclick="showDetails(0)">← العودة للرئيسية</button>
+            <div class="detail-header">
+                <h2>⚙️ مخططات الرواتب القائمة على الأداء</h2>
+                <p>نماذج احتساب الراتب حسب الأداء والنتائج</p>
+            </div>
+            <div class="detail-content">
+                <div class="section">
+                    <h3>🎯 مخطط الاستقطاب</h3>
+                    <div class="stat-box">
+                        <strong>المكالمات الناجحة</strong>
+                        <div class="stat-box-value">2 ريال لكل مكالمة</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>الاستقطابات الناجحة</strong>
+                        <div class="stat-box-value">5 ريال لكل استقطاب</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>مثال شهري</strong>
+                        <div class="stat-box-value">3,450 ريال (سيناريو متقدم)</div>
+                    </div>
+                </div>
+                <div class="section">
+                    <h3>📍 مخطط الشراكات</h3>
+                    <div class="stat-box">
+                        <strong>التواصل الناجح</strong>
+                        <div class="stat-box-value">5 ريال لكل تواصل</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>الزيارات</strong>
+                        <div class="stat-box-value">5 ريال لكل زيارة</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>الشواغر</strong>
+                        <div class="stat-box-value">7 ريال لكل شاغر</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="full-width section">
+                <h3>💡 أمثلة على حساب الرواتب</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الوظيفة</th>
+                            <th>السيناريو</th>
+                            <th>الراتب المستحق</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>أخصائي استقطاب</td>
+                            <td>60 مكالمة، 35 استقطاب</td>
+                            <td>295 ريال</td>
+                        </tr>
+                        <tr>
+                            <td>أخصائي شراكات (شواغر)</td>
+                            <td>150 شاغر، 150 تواصل، 10 زيارات</td>
+                            <td>1,850 ريال</td>
+                        </tr>
+                        <tr>
+                            <td>مشرف منطقة</td>
+                            <td>20 زيارة بالرياض</td>
+                            <td>3,000 ريال</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="detail5" class="detail-view">
+            <button class="back-btn" onclick="showDetails(0)">← العودة للرئيسية</button>
+            <div class="detail-header">
+                <h2>🔴 تقييم الأولويات والتأثير</h2>
+                <p>تصنيف الحالات حسب درجة الحرجة والعاجلية</p>
+            </div>
+            <div class="detail-content">
+                <div class="section">
+                    <h3>📊 توزيع الحالات</h3>
+                    <div class="stat-box">
+                        <strong>فئة A - حرجة جداً</strong>
+                        <div class="stat-box-value">33 حالة</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>المبلغ المستحق (فئة A)</strong>
+                        <div class="stat-box-value">318,131 ريال</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>فئة B - مهمة</strong>
+                        <div class="stat-box-value">39 حالة</div>
+                    </div>
+                </div>
+                <div class="section">
+                    <h3>🎯 معايير التقييم</h3>
+                    <div class="stat-box">
+                        <strong>التأثير على التشغيل</strong>
+                        <div class="stat-box-value">من 1-5</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>عدد أشهر التأخير</strong>
+                        <div class="stat-box-value">حتى 5 أشهر فأكثر</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>قابلية الاستبدال</strong>
+                        <div class="stat-box-value">سهل إلى صعب</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="full-width section">
+                <h3>🔴 توزيع الفئات والمبالغ</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الفئة</th>
+                            <th>عدد الحالات</th>
+                            <th>المبلغ المستحق</th>
+                            <th>الوصف</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="highlight">فئة A - حرجة</span></td>
+                            <td>33 حالة</td>
+                            <td>318,131 ريال</td>
+                            <td>أولوية قصوى للسداد</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">فئة B - مهمة</span></td>
+                            <td>39 حالة</td>
+                            <td>832,277 ريال</td>
+                            <td>أولوية عالية</td>
+                        </tr>
+                        <tr>
+                            <td><span class="highlight">فئة C - يمكن تأجيلها</span></td>
+                            <td>73 حالة</td>
+                            <td>467,218 ريال</td>
+                            <td>أولوية متوسطة</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="detail6" class="detail-view">
+            <button class="back-btn" onclick="showDetails(0)">← العودة للرئيسية</button>
+            <div class="detail-header">
+                <h2>✅ برنامج توفير التكاليف وتعظيم الموارد</h2>
+                <p>إجراءات التوفير المنفذة والمخطط لها</p>
+            </div>
+            <div class="detail-content">
+                <div class="section">
+                    <h3>💰 الملخص المالي</h3>
+                    <div class="stat-box">
+                        <strong>الإجمالي الموفر</strong>
+                        <div class="stat-box-value">160,206 ريال</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>عدد الإجراءات</strong>
+                        <div class="stat-box-value">21 إجراء</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>أعلى مسار</strong>
+                        <div class="stat-box-value">مسار التمكين (84%)</div>
+                    </div>
+                </div>
+                <div class="section">
+                    <h3>📋 أنواع الإجراءات</h3>
+                    <div class="stat-box">
+                        <strong>عدم الاحتياج والبدائل</strong>
+                        <div class="stat-box-value">53,000 ريال</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>ضعف الأداء</strong>
+                        <div class="stat-box-value">46,720 ريال</div>
+                    </div>
+                    <div class="stat-box">
+                        <strong>استغلال أمثل للموارد</strong>
+                        <div class="stat-box-value">42,166 ريال</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="full-width section">
+                <h3>✅ أمثلة على إجراءات التوفير</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المتعاون</th>
+                            <th>نوع الإجراء</th>
+                            <th>التوفير</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>مصعب آل ركان</td>
+                            <td>استغلال متعاونين آخرين</td>
+                            <td>25,000 ريال</td>
+                        </tr>
+                        <tr>
+                            <td>اروى عبد التواب</td>
+                            <td>جودة أداء أقل من المتوقع</td>
+                            <td>30,000 ريال</td>
+                        </tr>
+                        <tr>
+                            <td>عبدالله إبراهيم بالطيور</td>
+                            <td>عدم الاحتياج + توفير بديل</td>
+                            <td>16,000 ريال</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="full-width section">
+                <h3>📊 التوفير حسب المسار</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المسار</th>
+                            <th>المبلغ الموفر</th>
+                            <th>النسبة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>مسار التمكين</td>
+                            <td>134,706 ريال</td>
+                            <td>84%</td>
+                        </tr>
+                        <tr>
+                            <td>مسار الريادة</td>
+                            <td>25,500 ريال</td>
+                            <td>16%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let projectsChart, contractsChart, jobsChart, priorityChart, savingsChart, topProjectsChart;
+
+        function switchView(view) {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            document.getElementById('mainView').style.display = view === 'main' ? 'block' : 'none';
+            document.getElementById('statsView').classList.toggle('active', view === 'stats');
+            document.querySelectorAll('.detail-view').forEach(v => v.classList.remove('active'));
+
+            if (view === 'stats') {
+                setTimeout(() => {
+                    initCharts();
+                }, 100);
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function showDetails(fileNum) {
+            document.querySelectorAll('.detail-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.getElementById('statsView').classList.remove('active');
+            document.getElementById('mainView').style.display = fileNum === 0 ? 'block' : 'none';
+
+            if (fileNum > 0) {
+                document.getElementById('detail' + fileNum).classList.add('active');
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function initCharts() {
+            // توزيع المستحقات حسب المشاريع (Top 5)
+            const projectsCtx = document.getElementById('projectsChart');
+            if (projectsCtx && !projectsChart) {
+                projectsChart = new Chart(projectsCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['معامل تجسيد الحرفية', 'معامل تجسيد المجموعة الثانية', 'يمام كافيه', 'بترول', 'أخرى'],
+                        datasets: [{
+                            data: [300256, 108979, 80580, 44625, 1083187],
+                            backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe'],
+                            borderColor: 'white',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { padding: 20, usePointStyle: true }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // توزيع العقود
+            const contractsCtx = document.getElementById('contractsChart');
+            if (contractsCtx && !contractsChart) {
+                contractsChart = new Chart(contractsCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['عقود مباشرة', 'عقود العواد', 'عقود دولية'],
+                        datasets: [{
+                            data: [56, 5, 3],
+                            backgroundColor: ['#667eea', '#764ba2', '#f093fb'],
+                            borderColor: 'white',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { padding: 20, usePointStyle: true }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // توزيع الوظائف
+            const jobsCtx = document.getElementById('jobsChart');
+            if (jobsCtx && !jobsChart) {
+                jobsChart = new Chart(jobsCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['ريموت', 'حضوري'],
+                        datasets: [{
+                            label: 'عدد الوظائف',
+                            data: [20, 18],
+                            backgroundColor: ['#667eea', '#764ba2'],
+                            borderColor: '#667eea',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: { beginAtZero: true }
+                        }
+                    }
+                });
+            }
+
+            // توزيع الأولويات
+            const priorityCtx = document.getElementById('priorityChart');
+            if (priorityCtx && !priorityChart) {
+                priorityChart = new Chart(priorityCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['فئة A - حرجة', 'فئة B - مهمة', 'فئة C - قابلة للتأجيل'],
+                        datasets: [{
+                            data: [33, 39, 73],
+                            backgroundColor: ['#f44336', '#ff9800', '#4caf50'],
+                            borderColor: 'white',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { padding: 20, usePointStyle: true }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // التوفير حسب النوع
+            const savingsCtx = document.getElementById('savingsChart');
+            if (savingsCtx && !savingsChart) {
+                savingsChart = new Chart(savingsCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['عدم الاحتياج', 'ضعف الأداء', 'استغلال أمثل', 'تحسين الرواتب'],
+                        datasets: [{
+                            label: 'المبلغ الموفر (ريال)',
+                            data: [53000, 46720, 42166, 18320],
+                            backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { display: true }
+                        },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            }
+
+            // أكثر 5 مشاريع
+            const topProjectsCtx = document.getElementById('topProjectsChart');
+            if (topProjectsCtx && !topProjectsChart) {
+                topProjectsChart = new Chart(topProjectsCtx, {
+                    type: 'horizontalBar',
+                    data: {
+                        labels: ['معامل تجسيد الحرفية', 'معامل المجموعة الثانية', 'يمام كافيه', 'بترول', 'تمكين الأسر'],
+                        datasets: [{
+                            label: 'المستحقات (ريال)',
+                            data: [300256, 108979, 80580, 44625, 36000],
+                            backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe'],
+                            borderColor: '#667eea',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            x: { beginAtZero: true }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Fix Chart.js horizontal bar chart
+        Chart.defaults.horizontalBar = Chart.defaults.bar;
+        Chart.controllers.horizontalBar = Chart.controllers.bar;
+    
+        // رسم بياني التوفير بالمسار
+        const savingsPathCtx = document.getElementById('savingsPathChart').getContext('2d');
+        window.savingsPathChartInstance = new Chart(savingsPathCtx, {
+            type: 'bar',
+            data: {
+                labels: ['مسار التمكين', 'مسار الريادة'],
+                datasets: [{
+                    label: 'قيمة التوفير (ريال)',
+                    data: [134706, 25500],
+                    backgroundColor: ['#667eea', '#764ba2'],
+                    borderRadius: 8,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            font: { size: 11, weight: '600' }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { font: { size: 11, weight: '600' } }
+                    },
+                    x: {
+                        ticks: { font: { size: 11, weight: '600' } }
+                    }
+                }
+            }
+        });
+
+
+        
+// فتح "سياسة صرف المستحقات" داخل نفس التبويب (نفس صفحة الـ HTML)
+function openPolicyPage() {
+  // إزالة تفعيل التبويب النشط (اختياري)
+  document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+
+  // إخفاء بقية الشاشات
+  document.querySelectorAll('.detail-view').forEach(v => v.classList.remove('active'));
+  document.getElementById('statsView')?.classList.remove('active');
+  document.getElementById('mainView').style.display = 'none';
+
+  // إظهار شاشة السياسة
+  document.getElementById('policyView').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function backHomeFromPolicy() {
+  document.getElementById('policyView').classList.remove('active');
+  document.getElementById('mainView').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+</script>
+
+
+
+<script>
+// تنبيه في حال عدم تحميل Chart.js (مثلاً بدون إنترنت عند استخدام CDN)
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof Chart === 'undefined') {
+    const stats = document.getElementById('statsView');
+    if (stats) {
+      const warn = document.createElement('div');
+      warn.style.cssText = 'background:#fff3cd;border:1px solid #ffeeba;color:#856404;padding:12px 14px;border-radius:10px;margin:12px 0;font-weight:600;';
+      warn.textContent = 'تنبيه: الرسوم البيانية لن تظهر لأن Chart.js لم يتم تحميله. لو أنت Offline نزّل ملف Chart.js وضعه بجانب الـHTML أو استخدم نسخة محلية.';
+      stats.prepend(warn);
+    }
+  }
+});
+</script>
+
+</body></html>
